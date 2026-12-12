@@ -1,4 +1,3 @@
-
 // ================================
 // TREE MENU
 // ================================
@@ -8,17 +7,13 @@ function toggleTree(id, element) {
     let arrow = element.querySelector(".arrow");
 
     if (tree.style.display == "block") {
-
         tree.style.display = "none";
         arrow.classList.remove("fa-minus");
         arrow.classList.add("fa-plus");
-
     } else {
-
         tree.style.display = "block";
         arrow.classList.remove("fa-plus");
         arrow.classList.add("fa-minus");
-
     }
 }
 
@@ -26,18 +21,21 @@ function toggleTree(id, element) {
 // ================================
 // MAP
 // ================================
-  var map = L.map('map').setView([17.1, 79.3], 8);
+var map = L.map('map').setView([17.1, 79.3], 8);
 
-//==============================
-//ZOOMING
-//=============================
+
+// ================================
+// ZOOMING
+// ================================
+// NOTE: State, District, Mandal and Village still use the ULB-area bounds
+// as placeholders. Replace them with their real bounds when you have them.
 const layerBounds = {
-    State: L.latLngBounds([[18.699940795454157, 78.5006330219195], [18.915862175154455, 78.72873390726926]]),
+    State:    L.latLngBounds([[18.699940795454157, 78.5006330219195], [18.915862175154455, 78.72873390726926]]),
     District: L.latLngBounds([[18.699940795454157, 78.5006330219195], [18.915862175154455, 78.72873390726926]]),
-    Mandal: L.latLngBounds([[18.699940795454157, 78.5006330219195], [18.915862175154455, 78.72873390726926]]),
-    Village: L.latLngBounds([[18.699940795454157, 78.5006330219195], [18.915862175154455, 78.72873390726926]]),
-    ULB: L.latLngBounds([[18.8053719066904, 78.57066741262234],[18.90120153755063, 78.67192986289551]]),
-    Ward: L.latLngBounds([[18.80113105830372, 78.58253171643538],[18.897460702437698, 78.68432010627626]])
+    Mandal:   L.latLngBounds([[18.699940795454157, 78.5006330219195], [18.915862175154455, 78.72873390726926]]),
+    Village:  L.latLngBounds([[18.699940795454157, 78.5006330219195], [18.915862175154455, 78.72873390726926]]),
+    ULB:      L.latLngBounds([[18.8053719066904, 78.57066741262234], [18.90120153755063, 78.67192986289551]]),
+    Ward:     L.latLngBounds([[18.80113105830372, 78.58253171643538], [18.897460702437698, 78.68432010627626]])
 };
 
 function zoomToLayer(layerName) {
@@ -46,12 +44,9 @@ function zoomToLayer(layerName) {
     }
 }
 
-// Add default basemap
-//   osmLayer.addTo(map);
-
 
 // ================================
-// LAYER FILE  BOUNDARY WMS
+// WMS BOUNDARY LAYERS
 // ================================
 var stateBoundaryLayer = L.tileLayer.wms(
     "http://104.233.209.179:8080/geoserver/AdminBoundarys/wms",
@@ -64,7 +59,6 @@ var stateBoundaryLayer = L.tileLayer.wms(
 
 var districtBoundaryLayer = L.tileLayer.wms(
     "http://104.233.209.179:8080/geoserver/AdminBoundarys/wms",
-    
     {
         layers: "AdminBoundarys:District_Boundary",
         format: "image/png",
@@ -72,7 +66,7 @@ var districtBoundaryLayer = L.tileLayer.wms(
     }
 );
 
-var mandalBoundaryLayer = L.tileLayer.wms(    
+var mandalBoundaryLayer = L.tileLayer.wms(
     "http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
     {
         layers: "SpatialDataPortalDB:mandal_boundary",
@@ -82,148 +76,150 @@ var mandalBoundaryLayer = L.tileLayer.wms(
 );
 
 var villageBoundaryLayer = L.tileLayer.wms(
-    "http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
+    "http://104.233.217.252:8080/geoserver/SpatialData/wms",
     {
-        layers: "SpatialDataPortalDB:village_boundary",
+        layers: "SpatialData:village_boundary",
         format: "image/png",
         transparent: true
     }
 );
 
+// ULB layer: same simple options as the others (Leaflet requests EPSG:3857)
 var ULBBoundary = L.tileLayer.wms(
-    "http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
+    "http://104.233.217.252:8080/geoserver/SpatialData/wms",
     {
-        layers: "SpatialDataPortalDB:ulb_boundary",
+        layers: "SpatialData:ulb_boundary2",
         format: "image/png",
         transparent: true
     }
 );
 
 var WardBoundaryLayer = L.tileLayer.wms(
-    "http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
+    "http://104.233.217.252:8080/geoserver/SpatialData/wms",
     {
-        layers: "SpatialDataPortalDB:ward_boundry",
+        layers: "SpatialData:wardboundry_2", 
         format: "image/png",
         transparent: true
     }
 );
 
-// Add WMS by default
-// villageBoundaryLayer.addTo(map);
 
 // ================================
-// SHOW / HIDE STATE BOUNDARY
+// SHOW / HIDE LAYERS (eye icon)
 // ================================
 function Showlayer(icon, layerType) {
 
     var layer;
 
-    switch(layerType) {
+    switch (layerType) {
         case "state":
+        case "State":
             layer = stateBoundaryLayer;
-
             break;
-
         case "District":
             layer = districtBoundaryLayer;
-            districtBoundaryLayer.bringToFront();
-            
             break;
-
         case "Mandal":
             layer = mandalBoundaryLayer;
             break;
-
         case "Village":
             layer = villageBoundaryLayer;
-            villageBoundaryLayer.bringToFront();
             break;
-    
         case "ULBBoundary":
             layer = ULBBoundary;
-            ULBBoundary.bringToFront();
             break;
-
         case "Ward":
             layer = WardBoundaryLayer;
-            WardBoundaryLayer.bringToFront();
             break;
-
         default:
             return;
     }
 
-    icon.classList.toggle("fa-eye");
-    icon.classList.toggle("fa-eye-slash");
-
-    if (icon.classList.contains("fa-eye")) {
-
-        if (!map.hasLayer(layer)) {
-            layer.addTo(map);
-            layer.bringToFront();
-        }
-
+    // Decide from the map's real state, not from the icon's CSS classes
+    if (map.hasLayer(layer)) {
+        map.removeLayer(layer);
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
     } else {
-
-        if (map.hasLayer(layer)) {
-            map.removeLayer(layer);
-        }
-
+        layer.addTo(map);
+        layer.bringToFront();
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
     }
 }
 
- map.on("click", function(e) {
-       
-        
-        if (map.hasLayer(villageBoundaryLayer)) {
-            getFeatureInfo(e, villageBoundaryLayer, "SpatialDataPortalDB:village_boundary");
 
-        } else if (map.hasLayer(ULBBoundary)) {
-            getFeatureInfo(e, ULBBoundary, "SpatialDataPortalDB:ulb_boundary");
+// ================================
+// MAP CLICK -> FEATURE INFO
+// (top-most / most detailed active layer wins)
+// ================================
+map.on("click", function (e) {
 
-        } else if (map.hasLayer(WardBoundaryLayer)) {
-            getFeatureInfo(e, WardBoundaryLayer, "SpatialDataPortalDB:ward_boundry");
-   
-        } else if (map.hasLayer(mandalBoundaryLayer)) {
-            getFeatureInfo(e, mandalBoundaryLayer, "	SpatialDataPortalDB:mandal_boundary");
+    var priority = [
+        villageBoundaryLayer,
+        ULBBoundary,
+        WardBoundaryLayer,
+        mandalBoundaryLayer,
+        districtBoundaryLayer,
+        stateBoundaryLayer
+    ];
 
-        } else if (map.hasLayer(districtBoundaryLayer)) {
-            getFeatureInfo(e, districtBoundaryLayer, "AdminBoundarys:District");
-
-        } else if (map.hasLayer(stateBoundaryLayer)) {
-            getFeatureInfo(e, stateBoundaryLayer, "AdminBoundarys:State_Boundary");
-
-        } else {
-            console.log("No WMS layer is active.");
+    for (var i = 0; i < priority.length; i++) {
+        if (map.hasLayer(priority[i])) {
+            getFeatureInfo(e, priority[i]);
+            return;
         }
+    }
 
-       
-        });
-
-
-// =====================================
-// GET MANDAL ATTRIBUTES ON CLICK
-// =====================================
-
-function getFeatureInfo(evt, layer, layerName) {
+    console.log("No WMS layer is active.");
+});
 
 
-    var point = map.latLngToContainerPoint(evt.latlng, map.getZoom());
-   
+// ================================
+// HELPERS
+// ================================
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function showAttributeMessage(message) {
+    var box = document.getElementById("attr-table1");
+    if (box) {
+        box.innerHTML = "<h3>Attributes</h3><p>" + message + "</p>";
+    }
+}
+
+
+// ================================
+// GET ATTRIBUTES ON CLICK
+// ================================
+function getFeatureInfo(evt, layer) {
+
+    var crs = map.options.crs;                       // EPSG:3857 by default
+    var bounds = map.getBounds();
+    var sw = crs.project(bounds.getSouthWest());
+    var ne = crs.project(bounds.getNorthEast());
     var size = map.getSize();
-   
+    var point = map.latLngToContainerPoint(evt.latlng);
+
+    // Layer name is read from the layer itself, so it can never mismatch
+    var layerName = layer.wmsParams.layers;
 
     var url = layer._url + L.Util.getParamString({
-
-        request: "GetFeatureInfo",
         service: "WMS",
-        srs: "EPSG:4326",
-        styles: "",
         version: "1.1.1",
-        transparent: true,
+        request: "GetFeatureInfo",
+        srs: crs.code,
+        styles: "",
         format: "image/png",
+        transparent: true,
 
-        bbox: map.getBounds().toBBoxString(),
+        bbox: [sw.x, sw.y, ne.x, ne.y].join(","),
         width: size.x,
         height: size.y,
 
@@ -235,73 +231,58 @@ function getFeatureInfo(evt, layer, layerName) {
 
         x: Math.round(point.x),
         y: Math.round(point.y)
-
     });
-    
+
     fetch(url)
-    .then(response => response.json())
-    .then(data => {
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
 
-        if (data.features.length === 0) {
-
-            document.getElementById("attr-table1").innerHTML =
-                "<h3>Attributes</h3><p>No feature selected.</p>";
-
-            return;
-        }
-
-        var properties = data.features[0].properties;
-
-        if (layerName === "SpatialDataPortalDB:ward_boundry") {
-            L.popup()
-            .setLatLng(evt.latlng)
-            .setContent("<b>Ward Name:</b> " + properties.name)
-            .openOn(map);
+            if (!data.features || data.features.length === 0) {
+                showAttributeMessage("No feature selected.");
+                return;
             }
 
-        if (layerName === "SpatialDataPortalDB:mandal_boundary") {
-            L.popup()
-            .setLatLng(evt.latlng)
-            .setContent("<b>Mandal Name:</b> " + properties.MANDAL_NAM)
-            .openOn(map);
+            var properties = data.features[0].properties;
+
+            if (layerName === "SpatialData:wardboundry_2") {
+                L.popup()
+                    .setLatLng(evt.latlng)
+                    .setContent("<b>Ward Name:</b> " + escapeHtml(properties.name))
+                    .openOn(map);
             }
 
+            if (layerName === "SpatialData:village_boundary") {
+                L.popup()
+                    .setLatLng(evt.latlng)
+                    .setContent("<b>Mandal Name:</b> " + escapeHtml(properties.MANDAL_NAM))
+                    .openOn(map);
+            }
 
+            var html = "<h3>Attributes</h3>";
+            html += "<table>";
+            html += "<tr><th>Field</th><th>Value</th></tr>";
 
-   
-       
-        var html = "<h3>Attributes</h3>";
+            for (var key in properties) {
+                html += "<tr>";
+                html += "<td>" + escapeHtml(key) + "</td>";
+                html += "<td>" + escapeHtml(properties[key]) + "</td>";
+                html += "</tr>";
+            }
 
-        html += "<table>";
-        html += "<tr><th>Field</th><th>Value</th></tr>";
+            html += "</table>";
 
-        for (var key in properties) {
-
-            html += "<tr>";
-            html += "<td>" + key + "</td>";
-            html += "<td>" + properties[key] + "</td>";
-            html += "</tr>";
-
-        }
-
-        html += "</table>";
-
-        document.getElementById("attr-table1").innerHTML = html;
-
-    })
-    .catch(function(error){
-
-        console.log(error);
-
-        document.getElementById("attr-table1").innerHTML =
-            "<h3>Attributes</h3><p>Error loading attributes.</p>";
-
-    });
-
+            document.getElementById("attr-table1").innerHTML = html;
+        })
+        .catch(function (error) {
+            console.log(error);
+            showAttributeMessage("Error loading attributes.");
+        });
 }
 
 
-// OpenStreetMap
+// ================================
+// BASEMAPS
+// ================================
 var osmLayer = L.tileLayer(
     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
@@ -310,15 +291,14 @@ var osmLayer = L.tileLayer(
     }
 );
 
-// Satellite
 var satelliteLayer = L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    {   maxZoom: 22,
+    {
+        maxZoom: 22,
         attribution: 'Tiles &copy; Esri'
     }
 );
 
-// Terrain
 var terrainLayer = L.tileLayer(
     'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     {
@@ -327,94 +307,42 @@ var terrainLayer = L.tileLayer(
     }
 );
 
+function setBasemap(activeLayer) {
+    [osmLayer, satelliteLayer, terrainLayer].forEach(function (l) {
+        if (l !== activeLayer && map.hasLayer(l)) {
+            map.removeLayer(l);
+        }
+    });
 
-// ================================
-// BASEMAP FUNCTIONS
-// ================================
-
-function showOSM() {
-
-    if (map.hasLayer(satelliteLayer)) {
-        map.removeLayer(satelliteLayer);
+    if (activeLayer && !map.hasLayer(activeLayer)) {
+        activeLayer.addTo(map);
+        activeLayer.bringToBack();   // keep basemap below the WMS layers
     }
-
-    if (map.hasLayer(terrainLayer)) {
-        map.removeLayer(terrainLayer);
-    }
-
-    if (!map.hasLayer(osmLayer)) {
-        osmLayer.addTo(map);
-    }
-
-   
 }
 
-function showSatellite() {
+function showOSM()       { setBasemap(osmLayer); }
+function showSatellite() { setBasemap(satelliteLayer); }
+function showTerrain()   { setBasemap(terrainLayer); }
+function NoMap()         { setBasemap(null); }
 
-    if (map.hasLayer(osmLayer)) {
-        map.removeLayer(osmLayer);
-    }
-
-    if (map.hasLayer(terrainLayer)) {
-        map.removeLayer(terrainLayer);
-    }
-
-    if (!map.hasLayer(satelliteLayer)) {
-        satelliteLayer.addTo(map);
-    }
-
-    
-}
-
-
-function showTerrain() {
-
-    if (map.hasLayer(osmLayer)) {
-        map.removeLayer(osmLayer);
-    }
-
-    if (map.hasLayer(satelliteLayer)) {
-        map.removeLayer(satelliteLayer);
-    }
-
-    if (!map.hasLayer(terrainLayer)) {
-        terrainLayer.addTo(map);
-    }
-
- 
-}
-function NoMap() {
-
-    if (map.hasLayer(satelliteLayer)) {
-        map.removeLayer(satelliteLayer);
-    }
-
-    if (map.hasLayer(terrainLayer)) {
-        map.removeLayer(terrainLayer);
-    }
-
-    if (map.hasLayer(osmLayer)) {
-        map.removeLayer(osmLayer);
-    }
-
-}
 
 // ================================
 // INITIALIZE DEFAULT LAYER STATE
 // ================================
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function () {
+
     ULBBoundary.addTo(map);
     ULBBoundary.bringToFront();
     zoomToLayer('ULB');
 
-    const ulbIcon = document.querySelector('[onclick*="ULBBoundary"]') || document.getElementById("ulb-icon");
+    var ulbIcon = document.querySelector('[onclick*="ULBBoundary"]') || document.getElementById("ulb-icon");
     if (ulbIcon) {
         ulbIcon.classList.add("fa-eye");
         ulbIcon.classList.remove("fa-eye-slash");
     }
 
-    const otherIcons = document.querySelectorAll('[onclick*="Showlayer"]:not([onclick*="ULBBoundary"])');
-    otherIcons.forEach(icon => {
+    var otherIcons = document.querySelectorAll('[onclick*="Showlayer"]:not([onclick*="ULBBoundary"])');
+    otherIcons.forEach(function (icon) {
         icon.classList.add("fa-eye-slash");
         icon.classList.remove("fa-eye");
     });
