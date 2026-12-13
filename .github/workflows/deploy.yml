@@ -1,8 +1,10 @@
+
 name: CI/CD Pipeline
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
 
 env:
   DOCKER_IMAGE: suresheggogi/spatialdataportal
@@ -10,9 +12,13 @@ env:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Get short SHA
+        run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
       - name: Login to DockerHub
         uses: docker/login-action@v3
@@ -20,8 +26,8 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Get short SHA
-        run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> $GITHUB_ENV
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
@@ -32,32 +38,12 @@ jobs:
             ${{ env.DOCKER_IMAGE }}:latest
             ${{ env.DOCKER_IMAGE }}:${{ env.SHORT_SHA }}
 
-      - name: Cleanup old DockerHub tags (keep last 10)
+      - name: Deploy to RAKsmart VPS
+        uses: appleboy/ssh-action@v1.2.0
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
-        run: |
-          TOKEN=$(curl -s -H "Content-Type: application/json" \
-            -X POST -d '{"username":"'"$DOCKER_USERNAME"'","password":"'"$DOCKER_PASSWORD"'"}' \
-            https://hub.docker.com/v2/users/login/ | jq -r .token)
-
-          TAGS=$(curl -s -H "Authorization: JWT $TOKEN" \
-            "https://hub.docker.com/v2/repositories/${{ env.DOCKER_IMAGE }}/tags/?page_size=100" \
-            | jq -r '.results | sort_by(.last_updated) | .[].name' | grep -v latest || true)
-
-          COUNT=$(echo "$TAGS" | wc -l)
-          if [ "$COUNT" -gt 10 ]; then
-            echo "$TAGS" | head -n $((COUNT - 10)) | while read tag; do
-              curl -s -X DELETE -H "Authorization: JWT $TOKEN" \
-                "https://hub.docker.com/v2/repositories/${{ env.DOCKER_IMAGE }}/tags/$tag/"
-              echo "Deleted DockerHub tag: $tag"
-            done
-          else
-            echo "Only $COUNT non-latest tags, no cleanup needed"
-          fi
-
-      - name: Deploy to remote server via SSH
-        uses: appleboy/ssh-action@v1.2.0
+          SHORT_SHA: ${{ env.SHORT_SHA }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
@@ -65,29 +51,44 @@ jobs:
           port: 22676
           envs: DOCKER_USERNAME,DOCKER_PASSWORD,SHORT_SHA
           script: |
-            # Add host key to known_hosts to avoid verification issues
-            ssh-keyscan -p 22676 104.233.217.252 >> /root/.ssh/known_hosts 2>/dev/null || true
-            
-            echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+            set -eu
+
+            echo "Starting deployment..."
 
             cd /root
 
-            sed -i "s|image: suresheggogi/spatialdataportal:.*|image: suresheggogi/spatialdataportal:$SHORT_SHA|" /root/docker-compose.yml
+            if [ ! -f docker-compose.yml ]; then
+              echo "ERROR: docker-compose.yml not found"
+              exit 1
+            fi
 
-            docker compose pull spatialdataportal
+            echo "$DOCKER_PASSWORD" | docker login \
+              -u "$DOCKER_USERNAME" --password-stdin
 
-            docker compose up -d spatialdataportal
+            echo "Updating Docker image tag..."
 
-            docker rmi root-spatialdataportal:latest 2>/dev/null || true
+            sed -i -E \
+              "s#(^[[:space:]]*image:[[:space:]]*suresheggogi/spatialdataportal:).*#\1${SHORT_SHA}#" \
+              /root/docker-compose.yml
 
-            docker images suresheggogi/spatialdataportal -q | awk '!seen[$0]++' | tail -n +2 | xargs -r docker rmi
+            echo "Validating Docker Compose configuration..."
+
+            docker compose -f /root/docker-compose.yml config -q
+
+            echo "Pulling latest application image..."
+
+            docker compose -f /root/docker-compose.yml pull spatialdataportal
+
+            echo "Deploying application..."
+
+            docker compose -f /root/docker-compose.yml up -d spatialdataportal
+
+            echo "Checking running containers..."
+
+            docker ps
+
+            echo "Cleaning dangling Docker images..."
 
             docker image prune -f
 
-            # Sync shapefiles to GeoServer
-            # scp -r ./Geoserver/shapefiles/* root@104.233.209.179:/opt/geoserver/shapefiles/
-        
-        env:
-          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
-          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
-          SHORT_SHA: ${{ env.SHORT_SHA }}
+            echo "Deployment completed."
