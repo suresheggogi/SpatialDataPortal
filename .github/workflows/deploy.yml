@@ -1,34 +1,40 @@
-
-name: CI/CD Pipeline
-
+name: SpatialDataPortal CI/CD Pipeline
 on:
   push:
     branches:
       - main
+
+  workflow_dispatch:
 
 env:
   DOCKER_IMAGE: suresheggogi/spatialdataportal
 
 jobs:
   build-and-deploy:
+    name: Build and Deploy SpatialDataPortal
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      # 1. Checkout GitHub repository
+      - name: Checkout source code
+        uses: actions/checkout@v5
 
-      - name: Get short SHA
+      # 2. Generate short commit SHA
+      - name: Generate image version
         run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
-      - name: Login to DockerHub
+      # 3. Login to Docker Hub
+      - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Set up Docker Buildx
+      # 4. Setup Docker Buildx
+      - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # 5. Build and push Docker image
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
@@ -38,62 +44,66 @@ jobs:
             ${{ env.DOCKER_IMAGE }}:latest
             ${{ env.DOCKER_IMAGE }}:${{ env.SHORT_SHA }}
 
+      # 6. Deploy to RAKsmart VPS
       - name: Deploy to RAKsmart VPS
         uses: appleboy/ssh-action@v1.2.0
-        env:
-          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
-          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
-          SHORT_SHA: ${{ env.SHORT_SHA }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22676
-          envs: DOCKER_USERNAME,DOCKER_PASSWORD,SHORT_SHA
+          timeout: 30s
+          command_timeout: 10m
+
           script: |
             set -eu
 
-            echo "Starting deployment..."
+            echo "=================================="
+            echo "Starting SpatialDataPortal Deploy"
+            echo "=================================="
 
-            cd /root
+            COMPOSE_FILE="/opt/tps/docker-compose.yml"
 
-            if [ ! -f docker-compose.yml ]; then
-              echo "ERROR: docker-compose.yml not found"
+            # STEP 1: Check Docker
+            echo "STEP 1: Checking Docker..."
+            docker --version
+            docker compose version
+
+            # STEP 2: Check Compose file
+            echo "STEP 2: Checking Compose file..."
+            test -f "$COMPOSE_FILE"
+
+            # STEP 3: Validate configuration
+            echo "STEP 3: Validating Compose..."
+            docker compose -f "$COMPOSE_FILE" config -q
+
+            # STEP 4: Pull latest application image
+            echo "STEP 4: Pulling latest image..."
+            docker compose -f "$COMPOSE_FILE" pull spatialdataportal
+
+            # STEP 5: Deploy application
+            echo "STEP 5: Deploying application..."
+            docker compose -f "$COMPOSE_FILE" up -d \
+              --no-deps spatialdataportal
+
+            # STEP 6: Verify container
+            echo "STEP 6: Checking container..."
+            docker compose -f "$COMPOSE_FILE" ps spatialdataportal
+
+            # STEP 7: Verify running status
+            echo "STEP 7: Verifying application..."
+            STATUS=$(docker inspect \
+              --format='{{.State.Status}}' spatialdataportal)
+
+            echo "Container status: $STATUS"
+
+            if [ "$STATUS" != "running" ]; then
+              echo "ERROR: SpatialDataPortal is not running!"
+              docker logs --tail 50 spatialdataportal
               exit 1
             fi
 
-            echo "$DOCKER_PASSWORD" | docker login \
-              -u "$DOCKER_USERNAME" --password-stdin
-
-            echo "Updating Docker image tag..."
-
-           
-
-            sed -i -E \
-              "s#^([[:space:]]*image:[[:space:]]*suresheggogi/spatialdataportal:).*#\1${SHORT_SHA}#" \
-               /root/docker-compose.yml
-
-
-              
-
-            echo "Validating Docker Compose configuration..."
-
-            docker compose -f /root/docker-compose.yml config -q
-
-            echo "Pulling latest application image..."
-
-            docker compose -f /root/docker-compose.yml pull spatialdataportal
-
-            echo "Deploying application..."
-
-            docker compose -f /root/docker-compose.yml up -d spatialdataportal
-
-            echo "Checking running containers..."
-
-            docker ps
-
-            echo "Cleaning dangling Docker images..."
-
-            docker image prune -f
-
-            echo "Deployment completed."
+            echo "=================================="
+            echo "DEPLOYMENT SUCCESSFUL!"
+            echo "SpatialDataPortal is running."
+            echo "=================================="
