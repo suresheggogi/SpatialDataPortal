@@ -62,7 +62,7 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 27031
+          port: 22676
           envs: DOCKER_USERNAME,DOCKER_PASSWORD,SHORT_SHA
           script: |
             # Add host key to known_hosts to avoid verification issues
