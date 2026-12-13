@@ -85,7 +85,7 @@ jobs:
             docker image prune -f
 
             # Sync shapefiles to GeoServer
-            scp -r ./Geoserver/shapefiles/* root@104.233.209.179:/opt/geoserver/shapefiles/
+            # scp -r ./Geoserver/shapefiles/* root@104.233.209.179:/opt/geoserver/shapefiles/
         
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
