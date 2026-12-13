@@ -66,7 +66,7 @@ jobs:
           envs: DOCKER_USERNAME,DOCKER_PASSWORD,SHORT_SHA
           script: |
             # Add host key to known_hosts to avoid verification issues
-            ssh-keyscan -p 27031 104.233.209.179 >> /root/.ssh/known_hosts 2>/dev/null || true
+            ssh-keyscan -p 22676 104.233.217.252 >> /root/.ssh/known_hosts 2>/dev/null || true
             
             echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
 
