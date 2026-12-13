@@ -67,9 +67,14 @@ jobs:
 
             echo "Updating Docker image tag..."
 
+           
+
             sed -i -E \
-              "s#(^[[:space:]]*image:[[:space:]]*suresheggogi/spatialdataportal:).*#\1${SHORT_SHA}#" \
-              /root/docker-compose.yml
+              "s#^([[:space:]]*image:[[:space:]]*suresheggogi/spatialdataportal:).*#\1${SHORT_SHA}#" \
+               /root/docker-compose.yml
+
+
+              
 
             echo "Validating Docker Compose configuration..."
 
