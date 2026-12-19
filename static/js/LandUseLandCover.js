@@ -157,9 +157,9 @@ ResidentialAreas.bringToFront();
 // Commercial Area
 // ============================================================
 
-var CommercialZones = L.tileLayer.wms("http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
+var CommercialZones = L.tileLayer.wms("http://104.233.217.252:8080/geoserver/wms",
     {
-        layers: "SpatialDataPortalDB:metpally_plu",
+        layers: "SpatialData:metpally_plu",
         CQL_FILTER: "class_m IN ('Commercial')",
         format: "image/png",
         transparent: true,

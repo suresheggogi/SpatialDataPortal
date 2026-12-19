@@ -136,7 +136,7 @@ function zoomToLayer(layerName) {
 // ============================================================
 
 var geoserverURL =
-    "http://104.233.217.252:8080/geoserver/wms";
+    "http://104.233.217.252:8080/geoserver/SpatialData/wms";
 
 
 // ============================================================
@@ -146,8 +146,8 @@ var geoserverURL =
 // ============================================================
 
 var layerName = "SpatialData:metpally_plu";
-var metpallyLayer = L.tileLayer.wms(
-    "http://104.233.217.252:8080/geoserver/wms",
+var metpallyLayer = L.tileLayer.wms( "http://104.233.217.252:8080/geoserver/SpatialData/wms",
+    
     {
         layers: "SpatialData:metpally_plu",
         styles: "",
