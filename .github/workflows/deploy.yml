@@ -1,4 +1,6 @@
+
 name: SpatialDataPortal CI/CD Pipeline
+
 on:
   push:
     branches:
@@ -63,6 +65,7 @@ jobs:
             echo "=================================="
 
             COMPOSE_FILE="/opt/tps/docker-compose.yml"
+            SERVICE="spatialdataportal"
 
             # STEP 1: Check Docker
             echo "STEP 1: Checking Docker..."
@@ -79,27 +82,32 @@ jobs:
 
             # STEP 4: Pull latest application image
             echo "STEP 4: Pulling latest image..."
-            docker compose -f "$COMPOSE_FILE" pull spatialdataportal
+            docker compose -f "$COMPOSE_FILE" pull "$SERVICE"
 
             # STEP 5: Deploy application
             echo "STEP 5: Deploying application..."
             docker compose -f "$COMPOSE_FILE" up -d \
-              --no-deps spatialdataportal
+              --no-deps --force-recreate "$SERVICE"
 
-            # STEP 6: Verify container
+            # STEP 6: Get container ID
             echo "STEP 6: Checking container..."
-            docker compose -f "$COMPOSE_FILE" ps spatialdataportal
+            CONTAINER_ID=$(docker compose -f "$COMPOSE_FILE" ps -q "$SERVICE")
+
+            if [ -z "$CONTAINER_ID" ]; then
+              echo "ERROR: Container not found!"
+              exit 1
+            fi
 
             # STEP 7: Verify running status
             echo "STEP 7: Verifying application..."
             STATUS=$(docker inspect \
-              --format='{{.State.Status}}' spatialdataportal)
+              --format='{{.State.Status}}' "$CONTAINER_ID")
 
             echo "Container status: $STATUS"
 
             if [ "$STATUS" != "running" ]; then
               echo "ERROR: SpatialDataPortal is not running!"
-              docker logs --tail 50 spatialdataportal
+              docker logs --tail 50 "$CONTAINER_ID"
               exit 1
             fi
 
