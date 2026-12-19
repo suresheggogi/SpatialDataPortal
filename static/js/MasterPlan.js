@@ -135,8 +135,8 @@ function zoomToLayer(layerName) {
 // GEOSERVER WMS URL
 // ============================================================
 
-var geoserverWMS =
-    "http://104.233.217.252:8080/geoserver/SpatialData/wms";
+var geoserverURL =
+    "http://104.233.217.252:8080/geoserver/wms";
 
 
 // ============================================================
@@ -145,7 +145,7 @@ var geoserverWMS =
 // Leaflet CRS: EPSG:3857
 // ============================================================
 
-
+var layerName = "SpatialData:metpally_plu";
 var metpallyLayer = L.tileLayer.wms(
     "http://104.233.217.252:8080/geoserver/wms",
     {
