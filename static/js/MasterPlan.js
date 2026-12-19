@@ -177,13 +177,7 @@ MasterPlan.on("tileload", function() {
 
 });
 
-function keepWMSOnTop() {
 
-    if (map.hasLayer(MasterPlan)) {
-        MasterPlan.bringToFront();
-    }
-
-}
 
 
 // ============================================================
