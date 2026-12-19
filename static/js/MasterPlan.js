@@ -1,12 +1,11 @@
 
- // ============================================================
- // OPEN STREET MAP
- // ============================================================
+// ============================================================
+// OPEN STREET MAP
+// ============================================================
 
 var osmLayer = L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
-        // maxZoom: 18,
         attribution: "&copy; OpenStreetMap contributors"
     }
 );
@@ -66,8 +65,11 @@ function NoMap() {
 function toggleTree(id, element) {
 
     var tree = document.getElementById(id);
-
     var arrow = element.querySelector(".arrow");
+
+    if (!tree || !arrow) {
+        return;
+    }
 
     if (tree.style.display === "block") {
 
@@ -96,7 +98,20 @@ function toggleTree(id, element) {
 
 var map = L.map("map").setView([18.850, 78.6245], 14);
 
-// Default basemap: none
+
+// ============================================================
+// CUSTOM MASTER PLAN PANE
+// ============================================================
+
+map.createPane("masterPlanPane");
+
+map.getPane("masterPlanPane").style.zIndex = 450;
+
+
+// ============================================================
+// DEFAULT BASEMAP: NONE
+// ============================================================
+
 NoMap();
 
 
@@ -135,12 +150,9 @@ function zoomToLayer(layerName) {
 // GEOSERVER WMS URL
 // ============================================================
 
-// ============================================================
-// GEOSERVER WMS URL
-// ============================================================
-
 var geoserverURL =
     "http://104.233.217.252:8080/geoserver/wms";
+
 
 // ============================================================
 // METPALLY MASTER PLAN WMS
@@ -154,12 +166,18 @@ var MasterPlan = L.tileLayer.wms(geoserverURL, {
     styles: "",
     format: "image/png",
     transparent: true,
-    version: "1.1.1"
+    version: "1.1.1",
+
+    // IMPORTANT: Display above all basemaps
+    pane: "masterPlanPane"
 
 });
 
+
 // Add WMS layer to map
+
 MasterPlan.addTo(map);
+
 
 // ============================================================
 // WMS ERROR DEBUGGING
@@ -176,8 +194,6 @@ MasterPlan.on("tileload", function() {
     console.log("MasterPlan WMS tile loaded successfully.");
 
 });
-
-
 
 
 // ============================================================
