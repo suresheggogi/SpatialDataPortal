@@ -62,7 +62,8 @@ body{
 
 .header-title h1{
     font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif; 
-    font-size: 35px;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    /* font-size: 35px; */
     margin: 0;
     text-align: center;
 }

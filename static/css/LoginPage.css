@@ -1,6 +1,11 @@
 body{
     padding: 0;
     margin: 0;
+    background-image: url("../images/World.jpg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-position: center;
 }
 .Accessibility-Toolbar{
     width:100%;
@@ -39,12 +44,15 @@ body{
     display: flex;
     flex-direction: row;
     align-items: center;
-    height: 100px;
-    background-color: #e3eeed;
+    min-height: 50px;
+    height: auto;
+    background-color: rgba(208, 221, 218, 0.8);
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    border-bottom: 1px solid rgba(190, 228, 20, 0.993);
 }
 
 .Logo-container{
-    margin-left: 250px;
+    margin-left: 200px;
     align-items: center;
     
 }
@@ -57,8 +65,7 @@ body{
 }
 .header-title h2{
     font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif; 
-    font-size: 35px;
-    margin-left: 35%;
+    margin-left: 30%;
 
 }
 .Grid-container {
@@ -89,10 +96,10 @@ body{
     height: 480px;
     margin:50px;
     padding:35px;
-    background:#ffffff;
+    background: rgb(255 255 255 / 80%);
     border-radius:12px;
     border: 1px  solid rgb(26, 26, 27);
-    /* box-shadow:0 10px 25px rgba(0,0,0,0.15); */
+   
 }
 .loginForm:hover{
     box-shadow: 0 20px 20px rgba(0,0,0,0.15);

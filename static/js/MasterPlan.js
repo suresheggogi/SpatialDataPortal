@@ -1,8 +1,7 @@
 
-
-// // ================================
-// // OPEN STREET MAP
-// // ================================
+ // ============================================================
+ // OPEN STREET MAP
+ // ============================================================
 
 var osmLayer = L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -13,31 +12,35 @@ var osmLayer = L.tileLayer(
 );
 
 
-// // ================================
-// // ESRI SATELLITE
-// // ================================
+// ============================================================
+// ESRI SATELLITE
+// ============================================================
 
 var satelliteLayer = L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     {
-        maxZoom: 25,
+        maxZoom: 19,
         attribution: "Tiles &copy; Esri"
     }
 );
 
 
-// // ================================
-// // TERRAIN
-// // ================================
+// ============================================================
+// TERRAIN
+// ============================================================
 
 var terrainLayer = L.tileLayer(
     "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     {
-        maxZoom: 25,
+        maxZoom: 17,
         attribution: "&copy; OpenTopoMap"
     }
 );
 
+
+// ============================================================
+// REMOVE ALL BASEMAPS
+// ============================================================
 
 function NoMap() {
 
@@ -54,7 +57,6 @@ function NoMap() {
     }
 
 }
-    
 
 
 // ============================================================
@@ -66,7 +68,6 @@ function toggleTree(id, element) {
     var tree = document.getElementById(id);
 
     var arrow = element.querySelector(".arrow");
-
 
     if (tree.style.display === "block") {
 
@@ -89,12 +90,11 @@ function toggleTree(id, element) {
 }
 
 
-
 // ============================================================
 // MAP
 // ============================================================
 
- var map = L.map("map").setView([18.850, 78.6245], 14); 
+var map = L.map("map").setView([18.850, 78.6245], 14);
 
 // Default basemap: none
 NoMap();
@@ -106,9 +106,13 @@ NoMap();
 
 const MasterPlanboundary = {
 
-    Res: L.latLngBounds([18.81864621, 78.58701965], [18.88863799, 78.65470915])
+    Res: L.latLngBounds(
+        [18.81864569, 78.58701955],
+        [18.88863898, 78.65470922]
+    )
 
 };
+
 
 // ============================================================
 // ZOOM TO LAYER
@@ -127,33 +131,51 @@ function zoomToLayer(layerName) {
 }
 
 
-
 // ============================================================
 // GEOSERVER WMS URL
+// ============================================================
 
-
-var geoserverWMS = "http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms";
-
+var geoserverWMS =
+    "http://104.233.217.252:8080/geoserver/SpatialData/wms";
 
 
 // ============================================================
-// METPALLY ULB BOUNDARY WMS
+// METPALLY MASTER PLAN WMS
+// Native CRS: EPSG:32644
+// Leaflet CRS: EPSG:3857
 // ============================================================
 
-var MasterPlan = L.tileLayer.wms("http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
-    {
-        layers: "SpatialDataPortalDB:metpally_plu",
-        format: "image/png",
-        transparent: true,
-        version: "1.1.1",
-        maxZoom: 25
 
-    }
-);
-// Add to map by default
+var MasterPlan = L.tileLayer.wms(geoserverWMS, {
+    layers: "SpatialData:metpally_plu",
+    styles: "",
+    format: "image/png",
+    transparent: true,
+    version: "1.1.1",
+    crs: L.CRS.EPSG3857,
+    opacity: 1
+});
+
 MasterPlan.addTo(map);
+
 MasterPlan.bringToFront();
 
+
+// ============================================================
+// WMS ERROR DEBUGGING
+// ============================================================
+
+MasterPlan.on("tileerror", function(e) {
+
+    console.error("GeoServer WMS Tile Error:", e);
+
+});
+
+MasterPlan.on("tileload", function() {
+
+    console.log("MasterPlan WMS tile loaded successfully.");
+
+});
 
 
 // ============================================================
@@ -163,6 +185,7 @@ MasterPlan.bringToFront();
 function Showlayer(icon, layerType) {
 
     var layer;
+
     // ----------------------------------------
     // SELECT LAYER
     // ----------------------------------------
@@ -175,13 +198,11 @@ function Showlayer(icon, layerType) {
 
             break;
 
-
         default:
 
             return;
 
     }
-
 
 
     // ----------------------------------------
@@ -197,19 +218,20 @@ function Showlayer(icon, layerType) {
     else {
 
         layer.addTo(map);
+
         layer.bringToFront();
 
     }
 
 
     // ----------------------------------------
-    // SYNC EYE ICON WITH LAYER STATE
-    // Eye icon is ON when the layer is visible
+    // SYNC EYE ICON
     // ----------------------------------------
 
     if (map.hasLayer(layer)) {
 
         icon.classList.remove("fa-eye-slash");
+
         icon.classList.add("fa-eye");
 
     }
@@ -217,12 +239,12 @@ function Showlayer(icon, layerType) {
     else {
 
         icon.classList.remove("fa-eye");
+
         icon.classList.add("fa-eye-slash");
 
     }
 
 }
-
 
 
 // ============================================================
@@ -231,53 +253,34 @@ function Showlayer(icon, layerType) {
 
 function keepWMSOnTop() {
 
-
-    // Metpally ULB
-
     if (map.hasLayer(MasterPlan)) {
 
         MasterPlan.bringToFront();
-        
 
     }
 
 }
 
 
-
 // ============================================================
 // MAP CLICK
 // ============================================================
 
-map.on("click", function (e) {
-
+map.on("click", function(e) {
 
     // ----------------------------------------
-    // METPALLY ULB
+    // METPALLY MASTER PLAN
     // ----------------------------------------
 
     if (map.hasLayer(MasterPlan)) {
 
-        getFeatureInfo(e, MasterPlan, "SpatialDataPortalDB:metpally_plu");
-        
+        getFeatureInfo(
+            e,
+            MasterPlan,
+            "SpatialData:metpally_plu"
+        );
 
     }
-
-
-
-    // ----------------------------------------
-    // STATE
-    // ----------------------------------------
-
-    // else if (
-    //     typeof stateBoundaryLayer !== "undefined" &&
-    //     map.hasLayer(stateBoundaryLayer)
-    // ) {
-
-    //     getFeatureInfo( e, stateBoundaryLayer, "AdminBoundarys:State_Boundary");
-
-    // }
-
 
     // ----------------------------------------
     // NO WMS
@@ -285,19 +288,34 @@ map.on("click", function (e) {
 
     else {
 
-        console.log( "No WMS layer is active.");
+        console.log("No WMS layer is active.");
 
     }
 
 });
 
 
+// ============================================================
+// HTML ESCAPE
+// ============================================================
+
+function escapeHTML(value) {
+
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
 
 // ============================================================
 // GET FEATURE INFO
 // ============================================================
-function getFeatureInfo(evt, layer, layerName) {
 
+function getFeatureInfo(evt, layer, layerName) {
 
     var attrTable = document.getElementById("attr-table1");
 
@@ -307,88 +325,214 @@ function getFeatureInfo(evt, layer, layerName) {
 
     }
 
-    var point = map.latLngToContainerPoint(evt.latlng, map.getZoom());
-   
-    var size = map.getSize();
-   
 
-    var url = layer._url + L.Util.getParamString({
+    // ----------------------------------------
+    // MAP PIXEL COORDINATES
+    // ----------------------------------------
+
+    var point = map.latLngToContainerPoint(evt.latlng);
+
+    var size = map.getSize();
+
+
+    // ----------------------------------------
+    // MAP BOUNDS IN EPSG:3857
+    // ----------------------------------------
+
+    var bounds = map.getBounds();
+
+    var sw = map.options.crs.project(
+        bounds.getSouthWest()
+    );
+
+    var ne = map.options.crs.project(
+        bounds.getNorthEast()
+    );
+
+    var bbox = [
+        sw.x,
+        sw.y,
+        ne.x,
+        ne.y
+    ].join(",");
+
+
+    // ----------------------------------------
+    // GET FEATURE INFO PARAMETERS
+    // ----------------------------------------
+
+    var params = {
+
+        service: "WMS",
+
+        version: "1.1.1",
 
         request: "GetFeatureInfo",
-        service: "WMS",
-        srs: "EPSG:4326",
-        styles: "",
-        version: "1.1.1",
-        transparent: true,
-        format: "image/png",
-        bbox: map.getBounds().toBBoxString(),
-        width: size.x,
-        height: size.y,
 
         layers: layerName,
+
         query_layers: layerName,
-        // CQL_FILTER: "class_m='Residential'",
+
+        styles: "",
+
+        srs: "EPSG:3857",
+
+        bbox: bbox,
+
+        width: size.x,
+
+        height: size.y,
+
+        format: "image/png",
+
+        transparent: true,
+
         info_format: "application/json",
+
         feature_count: 1,
 
         x: Math.round(point.x),
+
         y: Math.round(point.y)
 
-    });
-    
+    };
+
+
+    var url = layer._url +
+        L.Util.getParamString(params);
+
+
+    // ----------------------------------------
+    // FETCH FEATURE INFO
+    // ----------------------------------------
+
+    attrTable.innerHTML =
+        "<h3>Attributes</h3><p>Loading...</p>";
+
+
     fetch(url)
-    .then(response => response.json())
-    .then(data => {
 
-        if (data.features.length === 0) {
+        .then(function(response) {
 
-            attrTable.innerHTML =
-                "<h3>Attributes</h3><p>No feature selected.</p>";
+            if (!response.ok) {
 
-            return;
-        }
+                throw new Error(
+                    "GeoServer HTTP error: " + response.status
+                );
 
-        var properties = data.features[0].properties;
-
-        if (layerName === "SpatialDataPortalDB:metpally_plu") {
-            L.popup()
-            .setLatLng(evt.latlng)
-            .setContent("<b>Class:</b> " + properties.class_m)
-            .openOn(map);
             }
 
-         
-       
-        var html = "<h3>Attributes</h3>";
+            return response.json();
 
-        html += "<table>";
-        html += "<tr><th>Field</th><th>Value</th></tr>";
+        })
 
-        for (var key in properties) {
+        .then(function(data) {
 
-            html += "<tr>";
-            html += "<td>" + key + "</td>";
-            html += "<td>" + properties[key] + "</td>";
-            html += "</tr>";
+            if (
+                !data.features ||
+                data.features.length === 0
+            ) {
 
-        }
+                attrTable.innerHTML =
+                    "<h3>Attributes</h3>" +
+                    "<p>No feature selected.</p>";
 
-        html += "</table>";
+                return;
 
-        attrTable.innerHTML = html;
+            }
 
-    })
-    .catch(function(error){
 
-        console.log(error);
+            // --------------------------------
+            // FEATURE PROPERTIES
+            // --------------------------------
 
-        attrTable.innerHTML =
-            "<h3>Attributes</h3><p>Error loading attributes.</p>";
+            var properties =
+                data.features[0].properties;
 
-    });
+
+            // --------------------------------
+            // MASTER PLAN POPUP
+            // --------------------------------
+
+            if (layerName === "SpatialData:metpally_plu") {
+
+                L.popup()
+
+                    .setLatLng(evt.latlng)
+
+                    .setContent(
+                        "<b>Class:</b> " +
+                        escapeHTML(properties.class_m)
+                    )
+
+                    .openOn(map);
+
+            }
+
+
+            // --------------------------------
+            // ATTRIBUTE TABLE
+            // --------------------------------
+
+            var html = "<h3>Attributes</h3>";
+
+            html += "<table>";
+
+            html +=
+                "<tr>" +
+                "<th>Field</th>" +
+                "<th>Value</th>" +
+                "</tr>";
+
+
+            for (var key in properties) {
+
+                if (
+                    Object.prototype.hasOwnProperty.call(
+                        properties,
+                        key
+                    )
+                ) {
+
+                    html += "<tr>";
+
+                    html +=
+                        "<td>" +
+                        escapeHTML(key) +
+                        "</td>";
+
+                    html +=
+                        "<td>" +
+                        escapeHTML(properties[key]) +
+                        "</td>";
+
+                    html += "</tr>";
+
+                }
+
+            }
+
+
+            html += "</table>";
+
+            attrTable.innerHTML = html;
+
+        })
+
+        .catch(function(error) {
+
+            console.error(
+                "GetFeatureInfo Error:",
+                error
+            );
+
+            attrTable.innerHTML =
+                "<h3>Attributes</h3>" +
+                "<p>Error loading attributes.</p>";
+
+        });
 
 }
-
 
 
 // ============================================================
@@ -397,56 +541,13 @@ function getFeatureInfo(evt, layer, layerName) {
 
 function showOSM() {
 
+    NoMap();
 
-    // Remove Satellite
-
-    if (
-        map.hasLayer(
-            satelliteLayer
-        )
-    ) {
-
-        map.removeLayer(
-            satelliteLayer
-        );
-
-    }
-
-
-    // Remove Terrain
-
-    if (
-        map.hasLayer(
-            terrainLayer
-        )
-    ) {
-
-        map.removeLayer(
-            terrainLayer
-        );
-
-    }
-
-
-    // Add OSM
-
-    if (
-        !map.hasLayer(
-            osmLayer
-        )
-    ) {
-
-        osmLayer.addTo(map);
-
-    }
-
-
-    // Keep WMS layers on top
+    osmLayer.addTo(map);
 
     keepWMSOnTop();
 
 }
-
 
 
 // ============================================================
@@ -455,56 +556,13 @@ function showOSM() {
 
 function showSatellite() {
 
+    NoMap();
 
-    // Remove OSM
-
-    if (
-        map.hasLayer(
-            osmLayer
-        )
-    ) {
-
-        map.removeLayer(
-            osmLayer
-        );
-
-    }
-
-
-    // Remove Terrain
-
-    if (
-        map.hasLayer(
-            terrainLayer
-        )
-    ) {
-
-        map.removeLayer(
-            terrainLayer
-        );
-
-    }
-
-
-    // Add Satellite
-
-    if (
-        !map.hasLayer(
-            satelliteLayer
-        )
-    ) {
-
-        satelliteLayer.addTo(map);
-
-    }
-
-
-    // Keep WMS layers on top
+    satelliteLayer.addTo(map);
 
     keepWMSOnTop();
 
 }
-
 
 
 // ============================================================
@@ -513,70 +571,24 @@ function showSatellite() {
 
 function showTerrain() {
 
+    NoMap();
 
-    // Remove OSM
-
-    if (
-        map.hasLayer(
-            osmLayer
-        )
-    ) {
-
-        map.removeLayer(
-            osmLayer
-        );
-
-    }
-
-
-    // Remove Satellite
-
-    if (
-        map.hasLayer(
-            satelliteLayer
-        )
-    ) {
-
-        map.removeLayer(
-            satelliteLayer
-        );
-
-    }
-
-
-    // Add Terrain
-
-    if (
-        !map.hasLayer(
-            terrainLayer
-        )
-    ) {
-
-        terrainLayer.addTo(map);
-
-    }
-
-
-    // Keep WMS layers on top
+    terrainLayer.addTo(map);
 
     keepWMSOnTop();
 
 }
 
 
-
 // ============================================================
-// OPTIONAL:
-// AUTOMATICALLY KEEP WMS ABOVE BASEMAP AFTER MAP CHANGES
+// AUTOMATICALLY KEEP WMS ABOVE BASEMAP
 // ============================================================
 
-map.on("layeradd", function () {
+map.on("layeradd", function() {
 
-        keepWMSOnTop();
+    keepWMSOnTop();
 
-    }
-);
-
+});
 
 
 // ============================================================
