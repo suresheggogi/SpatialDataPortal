@@ -135,31 +135,31 @@ function zoomToLayer(layerName) {
 // GEOSERVER WMS URL
 // ============================================================
 
-var geoserverURL =
-    "http://104.233.217.252:8080/geoserver/SpatialData/wms";
+// ============================================================
+// GEOSERVER WMS URL
+// ============================================================
 
+var geoserverURL =
+    "http://104.233.217.252:8080/geoserver/wms";
 
 // ============================================================
 // METPALLY MASTER PLAN WMS
-// Native CRS: EPSG:32644
-// Leaflet CRS: EPSG:3857
 // ============================================================
 
 var layerName = "SpatialData:metpally_plu";
-var metpallyLayer = L.tileLayer.wms( "http://104.233.217.252:8080/geoserver/SpatialData/wms",
-    
-    {
-        layers: "SpatialData:metpally_plu",
-        styles: "",
-        format: "image/png",
-        transparent: true,
-        version: "1.1.1"
-    }
-);
 
-metpallyLayer.addTo(map);
-MasterPlan.bringToFront();
+var MasterPlan = L.tileLayer.wms(geoserverURL, {
 
+    layers: layerName,
+    styles: "",
+    format: "image/png",
+    transparent: true,
+    version: "1.1.1"
+
+});
+
+// Add WMS layer to map
+MasterPlan.addTo(map);
 
 // ============================================================
 // WMS ERROR DEBUGGING
@@ -176,6 +176,14 @@ MasterPlan.on("tileload", function() {
     console.log("MasterPlan WMS tile loaded successfully.");
 
 });
+
+function keepWMSOnTop() {
+
+    if (map.hasLayer(MasterPlan)) {
+        MasterPlan.bringToFront();
+    }
+
+}
 
 
 // ============================================================
