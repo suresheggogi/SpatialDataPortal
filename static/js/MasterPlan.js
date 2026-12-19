@@ -146,18 +146,18 @@ var geoserverWMS =
 // ============================================================
 
 
-var MasterPlan = L.tileLayer.wms(geoserverWMS, {
-    layers: "SpatialData:metpally_plu",
-    styles: "",
-    format: "image/png",
-    transparent: true,
-    version: "1.1.1",
-    crs: L.CRS.EPSG3857,
-    opacity: 1
-});
+var metpallyLayer = L.tileLayer.wms(
+    "http://104.233.217.252:8080/geoserver/wms",
+    {
+        layers: "SpatialData:metpally_plu",
+        styles: "",
+        format: "image/png",
+        transparent: true,
+        version: "1.1.1"
+    }
+);
 
-MasterPlan.addTo(map);
-
+metpallyLayer.addTo(map);
 MasterPlan.bringToFront();
 
 
