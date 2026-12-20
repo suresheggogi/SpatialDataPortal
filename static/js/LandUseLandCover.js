@@ -130,7 +130,7 @@ function zoomToLayer(layerName) {
 // GEOSERVER WMS URL
 
 
-var geoserverWMS = "http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms";
+var geoserverWMS = "http://104.233.217.252:8080/geoserver/wms";
 
 
 
@@ -138,7 +138,7 @@ var geoserverWMS = "http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wm
 // Residential Area
 // ============================================================
 
-var ResidentialAreas = L.tileLayer.wms("http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
+var ResidentialAreas = L.tileLayer.wms("http://104.233.217.252:8080/geoserver/wms",
     {
         layers: "SpatialDataPortalDB:metpally_plu",
         CQL_FILTER: "class_m IN ('Residential')",
@@ -175,7 +175,7 @@ CommercialZones.bringToFront();
 // Industial  Area
 // ============================================================
 
-var IndustrialZones = L.tileLayer.wms("http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
+var IndustrialZones = L.tileLayer.wms("http://104.233.217.252:8080/geoserver/wms",
     {
         layers: "SpatialDataPortalDB:metpally_plu",
         CQL_FILTER: "class_m IN ('Industrial')",
@@ -194,7 +194,7 @@ IndustrialZones.bringToFront();
 
 
 // ============================================================
-var UrbanisableLand = L.tileLayer.wms("http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
+var UrbanisableLand = L.tileLayer.wms("http://104.233.217.252:8080/geoserver/wms",
     {
         layers: "SpatialDataPortalDB:metpally_plu",
         CQL_FILTER: "class_m IN ('Urbanisable Land')",
@@ -208,7 +208,7 @@ var UrbanisableLand = L.tileLayer.wms("http://104.233.209.179:8080/geoserver/Spa
 UrbanisableLand.addTo(map);
 UrbanisableLand.bringToFront();
 
-var WaterBodies = L.tileLayer.wms("http://104.233.209.179:8080/geoserver/SpatialDataPortalDB/wms",
+var WaterBodies = L.tileLayer.wms("http://104.233.217.252:8080/geoserver/wms",
     {
         layers: "SpatialDataPortalDB:metpally_plu",
         CQL_FILTER: "class_m IN ('Water Bodies')",
