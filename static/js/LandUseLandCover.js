@@ -140,7 +140,7 @@ var geoserverWMS = "http://104.233.217.252:8080/geoserver/wms";
 
 var ResidentialAreas = L.tileLayer.wms("http://104.233.217.252:8080/geoserver/wms",
     {
-        layers: "SpatialDataPortalDB:metpally_plu",
+        layers: "SpatialData:metpally_plu",
         CQL_FILTER: "class_m IN ('Residential')",
         format: "image/png",
         transparent: true,
@@ -177,7 +177,7 @@ CommercialZones.bringToFront();
 
 var IndustrialZones = L.tileLayer.wms("http://104.233.217.252:8080/geoserver/wms",
     {
-        layers: "SpatialDataPortalDB:metpally_plu",
+        layers: "SpatialData:metpally_plu",
         CQL_FILTER: "class_m IN ('Industrial')",
         format: "image/png",
         transparent: true,
@@ -196,7 +196,7 @@ IndustrialZones.bringToFront();
 // ============================================================
 var UrbanisableLand = L.tileLayer.wms("http://104.233.217.252:8080/geoserver/wms",
     {
-        layers: "SpatialDataPortalDB:metpally_plu",
+        layers: "SpatialData:metpally_plu",
         CQL_FILTER: "class_m IN ('Urbanisable Land')",
         format: "image/png",
         transparent: true,
@@ -210,7 +210,7 @@ UrbanisableLand.bringToFront();
 
 var WaterBodies = L.tileLayer.wms("http://104.233.217.252:8080/geoserver/wms",
     {
-        layers: "SpatialDataPortalDB:metpally_plu",
+        layers: "SpatialData:metpally_plu",
         CQL_FILTER: "class_m IN ('Water Bodies')",
         format: "image/png",
         transparent: true,
@@ -370,7 +370,7 @@ map.on("click", function (e) {
 
     if (map.hasLayer(ResidentialAreas)) {
 
-        getFeatureInfo(e, ResidentialAreas, "SpatialDataPortalDB:metpally_plu");
+        getFeatureInfo(e, ResidentialAreas, "SpatialData:metpally_plu");
         
 
     }
@@ -465,7 +465,7 @@ function getFeatureInfo(evt, layer, layerName) {
 
         var properties = data.features[0].properties;
 
-        if (layerName === "SpatialDataPortalDB:metpally_plu") {
+        if (layerName === "SpatialData:metpally_plu") {
             L.popup()
             .setLatLng(evt.latlng)
             .setContent("<b>Class:</b> " + properties.class_m)
