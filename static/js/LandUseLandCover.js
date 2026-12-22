@@ -5,7 +5,7 @@
 var osmLayer = L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
-        maxZoom: 18,
+        maxZoom: 25,
         attribution: "&copy; OpenStreetMap contributors"
     }
 );
