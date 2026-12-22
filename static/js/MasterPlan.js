@@ -18,7 +18,7 @@ var osmLayer = L.tileLayer(
 var satelliteLayer = L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     {
-        maxZoom: 19,
+        maxZoom: 30,
         attribution: "Tiles &copy; Esri"
     }
 );
@@ -31,7 +31,7 @@ var satelliteLayer = L.tileLayer(
 var terrainLayer = L.tileLayer(
     "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     {
-        maxZoom: 17,
+        maxZoom: 30,
         attribution: "&copy; OpenTopoMap"
     }
 );
@@ -96,7 +96,7 @@ function toggleTree(id, element) {
 // MAP
 // ============================================================
 
-var map = L.map("map").setView([18.850, 78.6245], 14);
+var map = L.map("map").setView([18.850, 78.6245], 21);
 
 
 // ============================================================
